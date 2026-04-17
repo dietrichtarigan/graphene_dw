@@ -1,0 +1,2 @@
+[console_scripts]
+graphene-dw = graphene_dw.cli:main

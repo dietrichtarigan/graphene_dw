@@ -1,0 +1,40 @@
+model:
+  nx: 36
+  ny: 28
+  periodic_x: true
+  t: 1.0
+  m0: 0.45
+  mass_type: domain_wall
+  y0: null
+  lambda_dw: 1.2
+  W: 0.3
+  disorder_distribution: uniform
+  seed: 0
+
+sweep:
+  nx: [24, 36, 48]
+  ny: [20, 28]
+  W: [0.0, 0.2, 0.5, 1.0]
+  m0: [0.2, 0.45, 0.7]
+  lambda_dw: [0.6, 1.2, 2.4]
+  seed: [0, 1, 2, 3, 4, 5]
+
+solver:
+  k: 80
+  sigma: 0.0
+  use_shift_invert: true
+  tol: 1.0e-8
+  maxiter: 20000
+  dense_threshold: 140
+
+observables:
+  ldos_e0: 0.0
+  ldos_de: 0.1
+  dos_bins: 280
+  dos_broadening: 0.015
+  dos_grid_points: 2200
+
+runtime:
+  output_dir: results/sweep_hpc
+  base_seed: 20260417
+  resume: true

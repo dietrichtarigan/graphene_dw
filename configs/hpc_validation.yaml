@@ -1,0 +1,40 @@
+model:
+  nx: 12
+  ny: 8
+  periodic_x: false
+  t: 1.0
+  m0: 0.35
+  mass_type: domain_wall
+  y0: null
+  lambda_dw: 1.2
+  disorder_strength: 0.0
+  disorder_distribution: uniform
+  seed: 0
+
+solver:
+  k: 28
+  sigma: 0.0
+  use_shift_invert: true
+  tol: 1.0e-10
+  dense_threshold: 1000
+
+observables:
+  ldos_e0: 0.0
+  ldos_de: 0.18
+  dos_bins: 160
+  dos_broadening: 0.03
+  dos_grid_points: 1200
+
+validation:
+  gap_window: 0.05
+  wall_peak_window: 0.15
+  disorder_examples:
+    - W: 0.2
+      seed: 0
+    - W: 0.4
+      seed: 1
+
+runtime:
+  output_dir: /mgpfs/home/dtarigan/_scratch/graphene_dw/results/validation_short
+  base_seed: 24680
+  resume: true

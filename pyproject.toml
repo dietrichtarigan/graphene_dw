@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphene-dw"
+version = "0.1.0"
+description = "Local electronic signatures of disorder and domain walls in a graphene-like lattice"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Research Portfolio Project" }]
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "h5py>=3.10",
+  "matplotlib>=3.8",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+hpc = ["mpi4py>=3.1"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+graphene-dw = "graphene_dw.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["graphene_dw*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

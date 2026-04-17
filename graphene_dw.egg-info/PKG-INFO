@@ -1,0 +1,206 @@
+Metadata-Version: 2.4
+Name: graphene-dw
+Version: 0.1.0
+Summary: Local electronic signatures of disorder and domain walls in a graphene-like lattice
+Author: Research Portfolio Project
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=1.26
+Requires-Dist: scipy>=1.11
+Requires-Dist: h5py>=3.10
+Requires-Dist: matplotlib>=3.8
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: hpc
+Requires-Dist: mpi4py>=3.1; extra == "hpc"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+
+# Local electronic signatures of disorder and domain walls in a graphene-like lattice
+
+A research-grade Python project for studying how sublattice mass, mass domain walls, and onsite disorder shape low-energy electronic structure in finite bipartite graphene-like tight-binding systems.
+
+## Scientific model
+
+We solve the single-orbital nearest-neighbor Hamiltonian on a finite bipartite lattice:
+
+\[
+H = -t \sum_{\langle i,j\rangle}(c_i^\dagger c_j + h.c.) + \sum_i V_i c_i^\dagger c_i,
+\]
+
+with onsite term
+
+\[
+V_i = s_i\,m(y_i) + w_i,
+\]
+
+where:
+- `s_i = +1` on sublattice A and `-1` on sublattice B.
+- mass profile is either uniform (`m(y)=m0`) or a domain wall (`m(y)=m0*tanh((y-y0)/lambda_dw)`).
+- disorder `w_i` is default uniform in `[-W/2, W/2]`.
+
+The lattice is encoded as a finite brick-wall graph (bipartite honeycomb-like connectivity), with optional periodic boundary in `x`.
+
+## Core outputs
+
+For each parameter point, the code computes:
+- low-energy eigenpairs near `E=0` (dense for tiny systems, sparse ARPACK for larger systems)
+- DOS (histogram or Gaussian broadening)
+- LDOS maps in an energy window around `E0`
+- IPR for localization
+- optional LDOS line-cuts along `y` (across domain wall)
+- sweep-ready summary scalars (mean IPR, near-zero state count, localization length proxy)
+
+## Architecture
+
+```
+graphene_dw/
+  __init__.py
+  lattice.py
+  hamiltonian.py
+  observables.py
+  solvers.py
+  sweep.py
+  io.py
+  plotting.py
+  cli.py
+  utils.py
+configs/
+  small_demo.yaml
+  sweep_medium.yaml
+  sweep_hpc.yaml
+scripts/
+  run_single.py
+  run_sweep.py
+  run_sweep_mpi.py
+  postprocess.py
+  submit_slurm_array.sh
+tests/
+  test_lattice.py
+  test_hamiltonian.py
+  test_symmetry.py
+  test_observables.py
+  test_cli.py
+notebooks/
+  exploration.ipynb
+```
+
+## Installation
+
+```bash
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+# .venv\Scripts\Activate.ps1
+
+pip install -e .[dev]
+# Optional HPC extras:
+pip install -e .[hpc]
+```
+
+## Usage
+
+Single run:
+
+```bash
+python -m graphene_dw.cli run --config configs/small_demo.yaml
+```
+
+Sweep run:
+
+```bash
+python -m graphene_dw.cli sweep --config configs/sweep_medium.yaml
+```
+
+Plot from one result file:
+
+```bash
+python -m graphene_dw.cli plot --input results/small_demo/single_run.h5 --out figs/small_demo
+```
+
+Postprocess helper:
+
+```bash
+python scripts/postprocess.py --input results/small_demo/single_run.h5 --out figs/small_demo
+```
+
+## HPC workflows
+
+### Slurm job array (embarrassingly parallel)
+
+```bash
+sbatch scripts/submit_slurm_array.sh configs/sweep_hpc.yaml
+```
+
+Each array task selects one sweep point and writes one HDF5 file (`point_<hash>.h5`).
+
+### MPI sweep
+
+```bash
+mpirun -n 8 python scripts/run_sweep_mpi.py --config configs/sweep_hpc.yaml
+```
+
+Each rank handles a disjoint subset of points (`index % world_size == rank`).
+
+## Data and reproducibility
+
+Each HDF5 result stores:
+- parameters (`/params` attrs)
+- metadata (`/metadata` attrs): timestamp, hostname, platform, Python, git commit, numpy version
+- scalar summaries (`/scalars` attrs)
+- arrays (`/arrays` datasets): spectrum, eigenvectors, DOS, LDOS, coordinates, linecuts, IPR, polarization
+
+Restart safety:
+- sweep mode can skip completed points (`resume: true`)
+- atomic writes use temporary file then rename
+- deterministic seeding from `base_seed` + point parameters
+
+## Physics interpretation guide
+
+Expected trends to verify:
+- uniform mass opens a low-energy gap around `E=0`
+- domain-wall mass increases low-energy spectral weight spatially near the wall
+- disorder broadens DOS and may increase IPR (localization)
+- stronger disorder can obscure wall-bound signatures by mixing states
+
+## Validation checklist
+
+1. Hamiltonian Hermiticity is true for all tested parameter points.
+2. Clean massless bipartite case shows approximate `+/-E` spectral pairing.
+3. Uniform mass case increases near-zero gap tendency versus `m0=0`.
+4. Domain-wall runs show LDOS enhancement near wall region in line-cuts/maps.
+5. Disorder sweeps show DOS broadening and rising mean IPR trend.
+
+Run tests:
+
+```bash
+pytest
+```
+
+## Example figure set (to generate)
+
+Generate representative figures for:
+- clean uniform mass
+- clean domain wall
+- domain wall + disorder
+
+Recommended workflow:
+1. Run three single-point configs (or edit `small_demo.yaml` each time).
+2. Use `python -m graphene_dw.cli plot --input <file>.h5 --out figs/<scenario>/`.
+
+## Design choices
+
+- Sparse first: ARPACK `eigsh` with shift-invert around `sigma=0` for low-energy targeting.
+- Dense fallback for tiny systems to support exact-validation pathways.
+- Strict module separation: geometry, Hamiltonian, solvers, observables, I/O, orchestration.
+- HDF5 per-point outputs for robust HPC restarts and independent postprocessing.
+- Deterministic seeds and metadata capture for reproducible research reports.
+
+## Future extensions
+
+1. Zigzag vs armchair edge comparison under identical mass/disorder protocols.
+2. Two-terminal transport and conductance fluctuations with Kwant.
+3. Berry curvature and local topological markers in real space.
+4. Superconducting BdG extension (pairing, Andreev-bound domain-wall modes).

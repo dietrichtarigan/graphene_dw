@@ -1,0 +1,29 @@
+model:
+  nx: 12
+  ny: 10
+  periodic_x: false
+  t: 1.0
+  m0: 0.45
+  mass_type: domain_wall
+  lambda_dw: 0.8
+  W: 0.0
+  seed: 2
+
+solver:
+  k: 40
+  sigma: 0.0
+  use_shift_invert: true
+  tol: 1.0e-9
+  dense_threshold: 220
+
+observables:
+  ldos_e0: 0.0
+  ldos_de: 0.18
+  dos_bins: 180
+  dos_broadening: 0.03
+  dos_grid_points: 1400
+
+runtime:
+  output_dir: results/sample_runs
+  base_seed: 20260417
+  resume: true

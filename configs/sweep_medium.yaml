@@ -1,0 +1,37 @@
+model:
+  nx: 18
+  ny: 14
+  periodic_x: false
+  t: 1.0
+  m0: 0.4
+  mass_type: domain_wall
+  y0: null
+  lambda_dw: 1.0
+  W: 0.2
+  disorder_distribution: uniform
+  seed: 0
+
+sweep:
+  W: [0.0, 0.2, 0.4, 0.8]
+  m0: [0.2, 0.4, 0.6]
+  lambda_dw: [0.5, 1.0, 2.0]
+  seed: [0, 1, 2, 3]
+
+solver:
+  k: 60
+  sigma: 0.0
+  use_shift_invert: true
+  tol: 1.0e-8
+  dense_threshold: 180
+
+observables:
+  ldos_e0: 0.0
+  ldos_de: 0.14
+  dos_bins: 240
+  dos_broadening: 0.02
+  dos_grid_points: 1600
+
+runtime:
+  output_dir: results/sweep_medium
+  base_seed: 9001
+  resume: true
